@@ -215,7 +215,7 @@ export const RouterPlayground: React.FC<RouterPlaygroundProps> = ({
               <p className="text-xs text-slate-400 mt-0.5">
                 {isApproachingCliff ? (
                   <span className="text-orange-200/90 font-medium">
-                    Critical Threshold: Gemini 3.1 Pro pricing escalates 2&times; from $2.00 to $4.00/1M tokens if input exceeds 200k tokens.
+                    Critical Threshold: Gemini 2.5 Pro pricing escalates 2&times; from $2.00 to $4.00/1M tokens if input exceeds 200k tokens.
                   </span>
                 ) : (
                   <span>
@@ -316,7 +316,7 @@ export const RouterPlayground: React.FC<RouterPlaygroundProps> = ({
               <AlertTriangle className="h-4 w-4 shrink-0 text-orange-400 mt-0.5" />
               <div>
                 <strong className="text-orange-300">Gateway Conversational Pruner Engaged:</strong>{' '}
-                Raw payload of <span className="font-mono font-bold text-white">{rawTokenEstimate.toLocaleString()} tokens</span> exceeds the 200k threshold. To prevent doubling input costs from $2.00 to $4.00 per 1M tokens, the gateway actively prunes redundant conversational turns.
+                Raw payload of <span className="font-mono font-bold text-white">{rawTokenEstimate.toLocaleString()} tokens</span> exceeds the 200k threshold. To prevent doubling input costs from $2.00 to $4.00 per 1M tokens, the gateway prototype illustrates pruning redundant conversational turns.
               </div>
             </div>
 

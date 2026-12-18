@@ -38,7 +38,7 @@ export const MODEL_TIERS: Record<ModelTier, ModelTierConfig> = {
   },
   'tier-2': {
     id: 'tier-2',
-    name: 'Gemini 3.5 Flash',
+    name: 'Gemini 2.5 Flash',
     apiModel: 'gemini-2.5-flash',
     headline: 'Balanced Multimodal Intelligence',
     complexityMin: 0.36,
@@ -55,7 +55,7 @@ export const MODEL_TIERS: Record<ModelTier, ModelTierConfig> = {
   },
   'tier-3': {
     id: 'tier-3',
-    name: 'Gemini 3.1 Pro',
+    name: 'Gemini 2.5 Pro',
     apiModel: 'gemini-2.5-pro',
     headline: 'Deep Reasoning Frontier',
     complexityMin: 0.76,

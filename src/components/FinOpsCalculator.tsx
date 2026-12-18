@@ -61,6 +61,7 @@ export const FinOpsCalculator: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <div role="note" style={{background:'#451a03',color:'#fde68a',padding:'8px 12px',fontSize:12,borderRadius:8,margin:'8px 0'}}>Prototype: every KPI on this screen is a target/assumption — not measured. No held-out routing evaluation has been run yet; cache, pruner, and circuit-breaker behaviour is simulated.</div>
       {/* Top Banner KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
@@ -190,7 +191,7 @@ export const FinOpsCalculator: React.FC = () => {
               {/* Tier 2 Flash Share */}
               <div className="space-y-1">
                 <div className="flex justify-between text-[11px] font-mono text-slate-400">
-                  <span className="text-blue-300">Tier 2: Gemini 3.5 Flash</span>
+                  <span className="text-blue-300">Tier 2: Gemini 2.5 Flash</span>
                   <span>{Math.round(tier2Share * 100)}%</span>
                 </div>
                 <div className="h-1.5 w-full bg-slate-950 rounded-lg overflow-hidden">
@@ -201,7 +202,7 @@ export const FinOpsCalculator: React.FC = () => {
               {/* Tier 3 Pro Share */}
               <div className="space-y-1">
                 <div className="flex justify-between text-[11px] font-mono text-slate-400">
-                  <span className="text-purple-300">Tier 3: Gemini 3.1 Pro</span>
+                  <span className="text-purple-300">Tier 3: Gemini 2.5 Pro</span>
                   <span>{Math.round(tier3Share * 100)}%</span>
                 </div>
                 <div className="h-1.5 w-full bg-slate-950 rounded-lg overflow-hidden">
@@ -293,7 +294,7 @@ export const FinOpsCalculator: React.FC = () => {
                   <tr className="hover:bg-slate-950/40">
                     <td className="py-3 px-3">
                       <div className="font-semibold text-slate-200">Frontier Baseline</div>
-                      <div className="text-[10px] text-slate-500">100% Gemini 3.1 Pro</div>
+                      <div className="text-[10px] text-slate-500">100% Gemini 2.5 Pro</div>
                     </td>
                     <td className="py-3 px-3 text-right text-slate-300 font-semibold tabular-nums">
                       ${results.frontierBaseline.cpqPer1k.toFixed(2)}
@@ -313,7 +314,7 @@ export const FinOpsCalculator: React.FC = () => {
                   <tr className="hover:bg-slate-950/40">
                     <td className="py-3 px-3">
                       <div className="font-semibold text-slate-200">Mid-Tier Baseline</div>
-                      <div className="text-[10px] text-slate-500">100% Gemini 3.5 Flash</div>
+                      <div className="text-[10px] text-slate-500">100% Gemini 2.5 Flash</div>
                     </td>
                     <td className="py-3 px-3 text-right text-slate-300 tabular-nums">
                       ${results.midTierBaseline.cpqPer1k.toFixed(2)}
@@ -357,7 +358,7 @@ export const FinOpsCalculator: React.FC = () => {
                         <span>CascadeEval Gateway</span>
                       </div>
                       <div className="text-[10px] text-emerald-400 font-normal">
-                        Dynamic Routing + Cache (&ge;98% parity)
+                        Dynamic Routing + Cache (target &ge;98% parity — assumption)
                       </div>
                     </td>
                     <td className="py-3 px-3 text-right text-cyan-300 font-bold tabular-nums">

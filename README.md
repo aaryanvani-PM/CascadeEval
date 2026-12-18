@@ -34,7 +34,7 @@ When can a cheaper model handle a request, and what evidence would justify escal
 
 - **Sandbox:** Canned responses with randomized latency. Missing credentials or failed live generation also lead to sandbox output. Check `result.isSimulated` in the route response.
 - **Judge bias:** The UI displays two presentation orders, but the server copies the first winner into the second result. No independent swapped-order call runs, so the display does not establish absence of position bias. Failed live judging can retain preset scores and a live-looking model label.
-- **Model labels:** Some UI labels say Gemini 3.5 Flash / 3.1 Pro; actual live requests use the Gemini 2.5 IDs above. Prices and latency presets in [`MODEL_TIERS`](src/types/gateway.ts) are static assumptions.
+- **Model labels:** Some UI labels say Gemini 2.5 Flash / 3.1 Pro; actual live requests use the Gemini 2.5 IDs above. Prices and latency presets in [`MODEL_TIERS`](src/types/gateway.ts) are static assumptions.
 - **Latency:** Successful live generation duration is timed on the server. Time to first token is estimated from that duration; generation does not stream. Sandbox latency and historical accuracy/P95/P99 charts are illustrative.
 - **Cost:** Input tokens are estimated from characters; output tokens are fixed for the projection. Even `actualCostUsd` is modeled, rather than provider billing or usage metadata.
 - **Caching and context limits:** SHA-256 fingerprints are computed, but cache hits and discounts are simulated. The context-cliff guard changes accounting values; it does not truncate the context sent to Gemini or create a provider cache.
@@ -94,3 +94,5 @@ TypeScript and the frontend build passed with that workaround. Repairing the dep
 4. Implement independent order-swapped judging and calibrate against human ratings before claiming bias checks or quality parity.
 
 Start with [`server.ts`](server.ts), [`finopsMath.ts`](src/utils/finopsMath.ts), and [`TelemetryDashboard.tsx`](src/components/TelemetryDashboard.tsx).
+
+> **Redeploy note (Dec 2026 honesty pass):** KPI figures (≥98% parity, 85.1% cost cut, $792k→$117.6k) are targets/assumptions from the FinOps model, not measured results. Live site cascadeeval.ai.studio is AI Studio-hosted; these repo fixes reach visitors only after the owner pulls/syncs in AI Studio and republishes the same URL.

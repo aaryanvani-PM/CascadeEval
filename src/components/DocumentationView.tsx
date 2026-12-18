@@ -304,12 +304,12 @@ npm run build && npm start`}
                   </div>
                   <div className="p-3 rounded-lg bg-slate-950 border border-blue-500/30">
                     <span className="text-blue-400 font-bold block">Tier 2: 0.35 &lt; S &le; 0.75</span>
-                    <span className="text-white text-[11px] block mt-1">Gemini 3.5 Flash</span>
+                    <span className="text-white text-[11px] block mt-1">Gemini 2.5 Flash</span>
                     <span className="text-slate-500 text-[10px] block mt-0.5">Target: 20% share (&lt;450ms P50)</span>
                   </div>
                   <div className="p-3 rounded-lg bg-slate-950 border border-purple-500/30">
                     <span className="text-purple-400 font-bold block">Tier 3: S &gt; 0.75</span>
-                    <span className="text-white text-[11px] block mt-1">Gemini 3.1 Pro</span>
+                    <span className="text-white text-[11px] block mt-1">Gemini 2.5 Pro</span>
                     <span className="text-slate-500 text-[10px] block mt-0.5">Target: 10% share (&lt;1,200ms P50)</span>
                   </div>
                 </div>
@@ -484,7 +484,7 @@ npm run build && npm start`}
                   <ul className="text-slate-300 space-y-1 font-sans text-xs list-disc list-inside">
                     <li>Send 100% of live traffic to existing monolithic endpoint, shadow-routing to CascadeEval.</li>
                     <li>Run automated pairwise autorater evaluations on a 5% production sample.</li>
-                    <li>Calibrate complexity score thresholds until quality parity reaches &ge;98.0%.</li>
+                    <li>Calibrate complexity thresholds and validate on held-out data before claiming &ge;98.0% parity.</li>
                   </ul>
                 </div>
 

@@ -146,6 +146,7 @@ export const TelemetryDashboard: React.FC<TelemetryDashboardProps> = () => {
 
   return (
     <div className="space-y-6">
+      <div role="note" style={{background:'#451a03',color:'#fde68a',padding:'8px 12px',fontSize:12,borderRadius:8,margin:'8px 0'}}>Prototype: every KPI on this screen is a target/assumption — not measured. No held-out routing evaluation has been run yet; cache, pruner, and circuit-breaker behaviour is simulated.</div>
       {/* Top Controls & Simulation Strip */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -251,7 +252,7 @@ export const TelemetryDashboard: React.FC<TelemetryDashboardProps> = () => {
               </span>
             </div>
             <p className="text-[11px] text-slate-400 mt-0.5 font-mono">
-              Validates that dynamic tier down-routing preserves &ge;98% win-rate parity while dampening P95 latency below 485ms.
+              Illustrative target: dynamic tier down-routing aiming for &ge;98% win-rate parity and P95 latency below 485ms. The series below is simulated, not measured telemetry.
             </p>
           </div>
 
@@ -443,7 +444,7 @@ export const TelemetryDashboard: React.FC<TelemetryDashboardProps> = () => {
           <div className="flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-emerald-400" />
             <span className="text-slate-300">
-              Mean Historical Accuracy Parity: <strong className="text-emerald-400">98.6%</strong> (Target &ge;98.0% achieved)
+              Simulated mean accuracy parity (assumption, not measured): <strong className="text-emerald-400">98.6%</strong> (target &ge;98.0% — not yet validated on held-out data)
             </span>
           </div>
           <div className="text-slate-400">

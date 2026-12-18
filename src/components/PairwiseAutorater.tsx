@@ -79,7 +79,7 @@ export const PairwiseAutorater: React.FC<PairwiseAutoraterProps> = ({
                 Continuous Pairwise Autorater &amp; LLM-as-a-Judge (PRD §4.3)
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded bg-purple-950/80 border border-purple-700/50 text-purple-300 font-mono">
-                Judge: Gemini 3.1 Pro (FLAMe-Aligned)
+                Judge: Gemini 2.5 Pro when live mode is on; otherwise preset sandbox scores
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -220,10 +220,10 @@ export const PairwiseAutorater: React.FC<PairwiseAutoraterProps> = ({
                 <Check className="h-3.5 w-3.5 text-emerald-400" />
               </div>
               <div className="text-sm font-bold text-emerald-300">
-                Quality Parity Maintained (&ge;98%)
+                Target parity &ge;98% (assumption — see judge note)
               </div>
               <p className="text-[10px] text-slate-400 leading-normal">
-                Both evaluation passes confirmed model downgrade introduced zero measurable regression or hallucination.
+                Sandbox/preset scores do not prove parity. Only a held-out evaluation with a real swapped-order judge pass can support a parity claim.
               </p>
             </div>
           </div>

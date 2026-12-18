@@ -36,6 +36,7 @@ export const OverviewLanding: React.FC<OverviewLandingProps> = ({
 
   return (
     <div className="space-y-12 pb-8">
+      <div role="note" style={{background:'#451a03',color:'#fde68a',padding:'8px 12px',fontSize:12,borderRadius:8,margin:'8px 0'}}>Prototype: every KPI on this screen is a target/assumption — not measured. No held-out routing evaluation has been run yet; cache, pruner, and circuit-breaker behaviour is simulated.</div>
       {/* Executive Hero Section */}
       <section className="relative pt-4 pb-8 border-b border-slate-800/80">
         <div className="max-w-4xl space-y-4">
@@ -50,7 +51,7 @@ export const OverviewLanding: React.FC<OverviewLandingProps> = ({
           </h1>
 
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            Modern enterprise applications treat foundation model APIs as monolithic endpoints, routing every routine FAQ, sentiment triage, and JSON extraction query to costly flagship models. CascadeEval is an intelligent reverse-proxy gateway that dynamically scores query complexity in <strong className="text-white">&lt;25ms</strong>, routing payloads across Google&apos;s tiered foundation models while preserving <strong className="text-emerald-400">&ge;98% quality win-rate parity</strong> at an <strong className="text-cyan-400">85% lower blended cost</strong>.
+            Modern enterprise applications treat foundation model APIs as monolithic endpoints, routing every routine FAQ, sentiment triage, and JSON extraction query to costly flagship models. CascadeEval is a prototype of a reverse-proxy gateway that dynamically scores query complexity in <strong className="text-white">&lt;25ms</strong>, routing payloads across Google&apos;s tiered foundation models while aiming for a <strong className="text-emerald-400">target of &ge;98% quality win-rate parity (assumption — not measured)</strong> at a <strong className="text-cyan-400">modelled ~85% lower blended cost (assumption)</strong>.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -300,7 +301,7 @@ export const OverviewLanding: React.FC<OverviewLandingProps> = ({
           {selectedArchStage === 'tier2' && (
             <div className="space-y-1.5">
               <span className="text-blue-400 font-bold block text-sm">
-                Tier 2 (Balanced): Gemini 3.5 Flash — 20% Target Share
+                Tier 2 (Balanced): Gemini 2.5 Flash — 20% Target Share
               </span>
               <p className="text-slate-300 leading-relaxed font-sans text-xs">
                 Balanced intelligence workhorse handling code refactoring, multi-turn conversational agents, complex SQL generation, and document summarization. Operates with an 850ms P95 latency SLA at $0.30 / $1.20 per 1M tokens.
@@ -318,7 +319,7 @@ export const OverviewLanding: React.FC<OverviewLandingProps> = ({
           {selectedArchStage === 'tier3' && (
             <div className="space-y-1.5">
               <span className="text-purple-400 font-bold block text-sm">
-                Tier 3 (Deep): Gemini 3.1 Pro — 10% Target Share
+                Tier 3 (Deep): Gemini 2.5 Pro — 10% Target Share
               </span>
               <p className="text-slate-300 leading-relaxed font-sans text-xs">
                 Uncompromised frontier reasoning tier reserved for multi-jurisdiction compliance audits, mathematical proofs, financial stress-testing, and RAG synthesis. Protected by the 200k token cliff guard to avoid triggering doubled rate tiers.
@@ -501,7 +502,7 @@ export const OverviewLanding: React.FC<OverviewLandingProps> = ({
             </thead>
             <tbody className="divide-y divide-slate-800/60 text-slate-300">
               <tr>
-                <td className="py-3 px-3 font-semibold text-white">Frontier Monolith (100% Gemini 3.1 Pro)</td>
+                <td className="py-3 px-3 font-semibold text-white">Frontier Monolith (100% Gemini 2.5 Pro)</td>
                 <td className="py-3 px-3 text-right tabular-nums">$6.60</td>
                 <td className="py-3 px-3 text-right tabular-nums text-slate-400">2,400 ms</td>
                 <td className="py-3 px-3 text-right tabular-nums text-slate-300">$792,000</td>
@@ -509,7 +510,7 @@ export const OverviewLanding: React.FC<OverviewLandingProps> = ({
                 <td className="py-3 px-3 text-right text-slate-400">100% Baseline</td>
               </tr>
               <tr>
-                <td className="py-3 px-3 font-semibold text-slate-300">Mid-Tier Monolith (100% Gemini 3.5 Flash)</td>
+                <td className="py-3 px-3 font-semibold text-slate-300">Mid-Tier Monolith (100% Gemini 2.5 Flash)</td>
                 <td className="py-3 px-3 text-right tabular-nums">$4.95</td>
                 <td className="py-3 px-3 text-right tabular-nums text-slate-400">850 ms</td>
                 <td className="py-3 px-3 text-right tabular-nums text-slate-300">$594,000</td>
@@ -533,7 +534,7 @@ export const OverviewLanding: React.FC<OverviewLandingProps> = ({
                 <td className="py-3 px-3 text-right tabular-nums text-white font-bold">480 ms</td>
                 <td className="py-3 px-3 text-right tabular-nums text-emerald-400 font-bold">$117,600</td>
                 <td className="py-3 px-3 text-right text-emerald-400 font-bold tabular-nums">+85.1%</td>
-                <td className="py-3 px-3 text-right text-emerald-400 font-bold">&ge;98% Parity Maintained</td>
+                <td className="py-3 px-3 text-right text-emerald-400 font-bold">&ge;98% parity = target/assumption, not measured</td>
               </tr>
             </tbody>
           </table>

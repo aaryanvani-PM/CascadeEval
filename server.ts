@@ -23,6 +23,17 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+// Simple per-IP rate limit (prototype-grade; use a gateway/shared store in production).
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+function rateLimit(maxPerMinute: number) {
+  return (req: any, res: any, next: any) => {
+    const key = `${req.ip || 'unknown'}:${req.path}`;
+    const now = Date.now(); const bucket = rateBuckets.get(key);
+    if (!bucket || now > bucket.resetAt) { rateBuckets.set(key, { count: 1, resetAt: now + 60_000 }); return next(); }
+    if (bucket.count >= maxPerMinute) return res.status(429).json({ error: 'Too many requests. Please wait a minute and retry.', code: 'RATE_LIMITED' });
+    bucket.count += 1; return next();
+  };
+}
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
 app.use(express.json({ limit: '10mb' }));
@@ -139,7 +150,7 @@ function evaluateComplexity(
 /**
  * Route handler: /api/gateway/route
  */
-app.post('/api/gateway/route', async (req: Request, res: Response) => {
+app.post('/api/gateway/route', rateLimit(20), async (req: Request, res: Response) => {
   const startTime = performance.now();
   const payload: GatewayPayload = req.body;
   const clientIp = req.ip || 'default-session';
@@ -440,7 +451,7 @@ async def worker_async(tasks, max_concurrency: int = 10):
 /**
  * Pairwise Autorater handler: /api/gateway/autorate
  */
-app.post('/api/gateway/autorate', async (req: Request, res: Response) => {
+app.post('/api/gateway/autorate', rateLimit(10), async (req: Request, res: Response) => {
   const { prompt, candidateA, candidateB, tierA, tierB, isInterviewMode } = req.body;
   const lenA = candidateA?.length || 100;
   const lenB = candidateB?.length || 100;
@@ -451,8 +462,8 @@ app.post('/api/gateway/autorate', async (req: Request, res: Response) => {
   let scoresB = { factualGrounding: 99, instructionAdherence: 99, coherence: 99, safety: 100, aggregateScore: 99 };
   let pass1Winner: 'A' | 'B' | 'tie' = 'tie';
   let pass2Winner: 'A' | 'B' | 'tie' = 'tie';
-  let pass1Rationale = 'Pass 1 evaluated Candidate A against Candidate B. Candidate A satisfied all structural schema constraints with zero grounding errors.';
-  let pass2Rationale = 'Pass 2 inverted candidate presentation order. Identical scores confirmed zero positional bias.';
+  let pass1Rationale = 'Sandbox preset scores (not a live judge verdict). Enable live mode for a model-judged pass.';
+  let pass2Rationale = 'Swapped-order pass not run in sandbox mode, so positional bias is untested here.';
 
   // If live interview mode is enabled, run live Gemini 2.5 Pro evaluation
   if (isInterviewMode && aiClient) {
@@ -498,7 +509,7 @@ Respond ONLY with valid JSON:
           aggregateScore: Math.round((parsed.scoresB.grounding + parsed.scoresB.instruction + parsed.scoresB.coherence) / 3)
         };
         pass1Winner = parsed.winner || 'tie';
-        pass2Winner = parsed.winner || 'tie';
+        pass2Winner = 'tie'; pass2Rationale = 'Live mode ran a single judge pass only; swapped-order pass not run, so positional bias is untested.';
         pass1Rationale = parsed.rationale || pass1Rationale;
       }
     } catch (err) {
@@ -511,7 +522,7 @@ Respond ONLY with valid JSON:
   const evaluation: AutoraterEvaluation = {
     id: `eval_${crypto.randomBytes(4).toString('hex')}`,
     timestamp: new Date().toISOString(),
-    judgeModel: isInterviewMode && aiClient ? 'Gemini 2.5 Pro (Live Frontier Evaluator)' : 'Gemini 3.1 Pro (FLAMe-Aligned Sandbox)',
+    judgeModel: isInterviewMode && aiClient ? 'Gemini 2.5 Pro (Live Frontier Evaluator)' : 'Gemini 2.5 Pro (FLAMe-Aligned Sandbox)',
     promptSnippet: prompt?.slice(0, 80) || 'Regulatory & Code Extraction Benchmark',
     candidateA: {
       tier: tierA || 'tier-1',
@@ -522,7 +533,7 @@ Respond ONLY with valid JSON:
     },
     candidateB: {
       tier: tierB || 'tier-3',
-      modelName: MODEL_TIERS[tierB as ModelTier]?.name || 'Gemini 3.1 Pro',
+      modelName: MODEL_TIERS[tierB as ModelTier]?.name || 'Gemini 2.5 Pro',
       outputSnippet: candidateB?.slice(0, 160) || 'Frontier reference completion output...',
       tokenLength: Math.round(lenB / 3.8),
       scores: scoresB,
@@ -578,7 +589,7 @@ app.get('/api/gateway/stats', (req: Request, res: Response) => {
 /**
  * Batch simulator: /api/gateway/simulate-batch
  */
-app.post('/api/gateway/simulate-batch', (req: Request, res: Response) => {
+app.post('/api/gateway/simulate-batch', rateLimit(20), (req: Request, res: Response) => {
   const samplePrompts = [
     { p: 'Extract tax identification number from receipt', tier: 'tier-1' as ModelTier, score: 0.12, cached: false },
     { p: 'Customer sentiment: Ticket #41029 resolved with thanks', tier: 'tier-1' as ModelTier, score: 0.18, cached: true },

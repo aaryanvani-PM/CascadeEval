@@ -93,7 +93,7 @@ Synthesize:
     expectedTier: 'tier-3',
     prompt: `Analyze the complete multi-month cross-departmental dialogue history and summarize the key architectural consensus reached regarding zero-trust service meshes.`,
     systemInstruction: 'Synthesize overarching consensus while identifying unaddressed stakeholder objections.',
-    contextPayload: `[MASSIVE_CONVERSATION_HISTORY] (Simulating 218,500 historical tokens from 42 engineering meetings, PR review logs, and chat logs. Without CascadeEval context pruning, this payload triggers the 200,000-token pricing cliff doubling input costs from $2.00 to $4.00 per 1M tokens. CascadeEval automated pruner detects the boundary and safely clamps history to 199,500 tokens).`,
+    contextPayload: `[MASSIVE_CONVERSATION_HISTORY] (Simulating 218,500 historical tokens from 42 engineering meetings, PR review logs, and chat logs. Without CascadeEval context pruning, this payload triggers the 200,000-token pricing cliff doubling input costs from $2.00 to $4.00 per 1M tokens. the illustrated pruner would clamp history to 199,500 tokens — simulated in this prototype).`,
     simulatedCliff: true,
     executionMode: 'sync',
   },
