@@ -18,6 +18,8 @@ import {
   Play,
 } from 'lucide-react';
 import { MODEL_TIERS } from '../types/gateway';
+import { ENTERPRISE_PRESETS } from '../utils/presets';
+import { runDemoRouting, DemoRoutingRun } from '../utils/demoRouting';
 
 interface OverviewLandingProps {
   onNavigate: (tab: 'playground' | 'finops' | 'autorater' | 'telemetry' | 'docs') => void;
@@ -34,12 +36,40 @@ export const OverviewLanding: React.FC<OverviewLandingProps> = ({
     'gateway' | 'classifier' | 'tier1' | 'tier2' | 'tier3' | 'evals'
   >('classifier');
 
+  // Synthetic showcase: populated on first load, primary CTA runs the next
+  // example client-side (no live API call) and updates the takeaway.
+  const [showcaseIndex, setShowcaseIndex] = useState(0);
+  const [showcaseRun, setShowcaseRun] = useState<DemoRoutingRun>(() =>
+    runDemoRouting({
+      prompt: ENTERPRISE_PRESETS[0].prompt,
+      systemInstruction: ENTERPRISE_PRESETS[0].systemInstruction,
+      schemaConstraint: ENTERPRISE_PRESETS[0].schemaConstraint,
+      contextPayload: ENTERPRISE_PRESETS[0].contextPayload,
+      executionMode: ENTERPRISE_PRESETS[0].executionMode,
+    })
+  );
+  const showcasePreset = ENTERPRISE_PRESETS[showcaseIndex];
+  const runShowcase = (index: number) => {
+    const preset = ENTERPRISE_PRESETS[index];
+    setShowcaseIndex(index);
+    setShowcaseRun(
+      runDemoRouting({
+        prompt: preset.prompt,
+        systemInstruction: preset.systemInstruction,
+        schemaConstraint: preset.schemaConstraint,
+        contextPayload: preset.contextPayload,
+        executionMode: preset.executionMode,
+      })
+    );
+  };
+
   return (
     <div className="space-y-12 pb-8">
       <div role="note" style={{background:'#451a03',color:'#fde68a',padding:'8px 12px',fontSize:12,borderRadius:8,margin:'8px 0'}}>Prototype: every KPI on this screen is a target/assumption — not measured. No held-out routing evaluation has been run yet; cache, pruner, and circuit-breaker behaviour is simulated.</div>
       {/* Executive Hero Section */}
       <section className="relative pt-4 pb-8 border-b border-slate-800/80">
-        <div className="max-w-4xl space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <div className="space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-slate-900 border border-slate-800 text-xs font-mono text-cyan-400">
             <span>Enterprise AI Infrastructure</span>
             <span className="text-slate-600">·</span>
@@ -54,31 +84,132 @@ export const OverviewLanding: React.FC<OverviewLandingProps> = ({
             Modern enterprise applications treat foundation model APIs as monolithic endpoints, routing every routine FAQ, sentiment triage, and JSON extraction query to costly flagship models. CascadeEval is a prototype of a reverse-proxy gateway that dynamically scores query complexity in <strong className="text-white">&lt;25ms</strong>, routing payloads across Google&apos;s tiered foundation models while aiming for a <strong className="text-emerald-400">target of &ge;98% quality win-rate parity (assumption — not measured)</strong> at a <strong className="text-cyan-400">modelled ~85% lower blended cost (assumption)</strong>.
           </p>
 
+          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            <strong className="text-slate-200">What:</strong> a routing gateway in front of your model APIs.{' '}
+            <strong className="text-slate-200">Why:</strong> most queries don&apos;t need the frontier model — paying frontier rates for them is waste.{' '}
+            <strong className="text-slate-200">How:</strong> score each query&apos;s complexity (S), send it to the cheapest tier that can do it well, judge-check quality continuously.
+          </p>
+
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
-              onClick={() => onNavigate('playground')}
+              onClick={() => runShowcase((showcaseIndex + 1) % ENTERPRISE_PRESETS.length)}
               className="flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-cyan-600 to-blue-600 rounded-lg hover:from-cyan-500 hover:to-blue-500 shadow-lg shadow-cyan-600/20 transition-all cursor-pointer"
             >
               <Play className="h-4 w-4 fill-current" />
-              <span>Launch Router Playground</span>
+              <span>Run the synthetic routing demo</span>
             </button>
 
             <button
-              onClick={() => onNavigate('docs')}
-              className="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-300 bg-slate-900 border border-slate-700/80 rounded-lg hover:text-white hover:border-slate-600 transition-colors cursor-pointer"
+              onClick={() => onNavigate('playground')}
+              className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 underline-offset-4 hover:underline cursor-pointer"
             >
-              <BookOpen className="h-4 w-4 text-cyan-400" />
-              <span>Developer Setup &amp; API Docs</span>
+              Open the full Router Playground →
             </button>
-
             <button
               onClick={() => onNavigate('finops')}
-              className="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-300 bg-slate-900 border border-slate-700/80 rounded-lg hover:text-white hover:border-slate-600 transition-colors cursor-pointer"
+              className="text-xs font-medium text-slate-400 hover:text-slate-200 underline-offset-4 hover:underline cursor-pointer"
             >
-              <DollarSign className="h-4 w-4 text-emerald-400" />
-              <span>Explore FinOps Calculator</span>
+              FinOps calculator
+            </button>
+            <button
+              onClick={() => onNavigate('docs')}
+              className="text-xs font-medium text-slate-400 hover:text-slate-200 underline-offset-4 hover:underline cursor-pointer"
+            >
+              API docs
             </button>
           </div>
+          <p className="text-[11px] text-slate-500 font-mono">
+            Demo runs entirely in your browser on synthetic examples — no API key, no live call.
+          </p>
+        </div>
+
+        {/* Populated synthetic showcase (visible on first load) */}
+        <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-200">Routing showcase</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-700/50 text-amber-300 font-mono font-semibold">
+              SYNTHETIC DEMO DATA
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {ENTERPRISE_PRESETS.map((preset, i) => (
+              <button
+                key={preset.id}
+                onClick={() => runShowcase(i)}
+                className={`px-2 py-1 text-[11px] rounded-md border transition-colors cursor-pointer ${
+                  i === showcaseIndex
+                    ? 'bg-slate-800 border-cyan-500/60 text-cyan-300'
+                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {preset.title}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-mono text-slate-500">
+              {showcasePreset.domain} · example prompt
+            </div>
+            <p className="text-xs text-slate-300 font-mono leading-relaxed line-clamp-3">
+              {showcasePreset.prompt}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 text-xs font-mono">
+            <span className="text-slate-400">Complexity S</span>
+            <div className="flex-1 h-2 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-cyan-500 transition-all duration-300"
+                style={{ width: `${Math.round(showcaseRun.decision.complexityScore * 100)}%` }}
+              />
+            </div>
+            <span className="text-cyan-300 font-bold tabular-nums">
+              {showcaseRun.decision.complexityScore.toFixed(2)}
+            </span>
+            <span
+              className="px-2 py-0.5 rounded border font-semibold"
+              style={{
+                color: MODEL_TIERS[showcaseRun.result.actualTier].color,
+                borderColor: `${MODEL_TIERS[showcaseRun.result.actualTier].color}66`,
+              }}
+            >
+              → {MODEL_TIERS[showcaseRun.result.actualTier].name}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+            <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
+              <span className="text-[10px] text-slate-500 block">Modelled cost</span>
+              <span className="text-cyan-300 font-semibold tabular-nums">
+                ${showcaseRun.result.actualCostUsd.toFixed(6)}
+              </span>
+            </div>
+            <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
+              <span className="text-[10px] text-slate-500 block">Frontier baseline</span>
+              <span className="text-slate-200 font-semibold tabular-nums">
+                ${showcaseRun.decision.frontierBaselineCostUsd.toFixed(6)}
+              </span>
+            </div>
+            <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
+              <span className="text-[10px] text-slate-500 block">Saving vs frontier</span>
+              <span className="text-emerald-400 font-semibold tabular-nums">
+                {showcaseRun.decision.savingsPercentage}%
+              </span>
+            </div>
+            <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
+              <span className="text-[10px] text-slate-500 block">Latency (target P50)</span>
+              <span className="text-slate-200 font-semibold tabular-nums">
+                {showcaseRun.result.totalLatencyMs}ms
+              </span>
+            </div>
+          </div>
+
+          <p className="text-xs text-cyan-100 leading-relaxed p-3 rounded-lg bg-cyan-950/30 border border-cyan-800/40">
+            {showcaseRun.takeaway}
+          </p>
+        </div>
         </div>
       </section>
 

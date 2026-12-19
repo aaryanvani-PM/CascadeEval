@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Play,
   Copy,
@@ -21,6 +21,7 @@ import {
   MODEL_TIERS,
 } from '../types/gateway';
 import { ENTERPRISE_PRESETS } from '../utils/presets';
+import { runDemoRouting } from '../utils/demoRouting';
 
 interface RouterPlaygroundProps {
   isInterviewMode: boolean;
@@ -33,26 +34,34 @@ export const RouterPlayground: React.FC<RouterPlaygroundProps> = ({
   onSendToAutorater,
   onQueryComplete,
 }) => {
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('preset-extraction');
-  const [prompt, setPrompt] = useState<string>('');
-  const [systemInstruction, setSystemInstruction] = useState<string>('');
-  const [schemaConstraint, setSchemaConstraint] = useState<string>('');
-  const [contextPayload, setContextPayload] = useState<string>('');
-  const [executionMode, setExecutionMode] = useState<'sync' | 'async-batch'>('sync');
+  const initialPreset = ENTERPRISE_PRESETS[0];
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(initialPreset.id);
+  const [prompt, setPrompt] = useState<string>(initialPreset.prompt);
+  const [systemInstruction, setSystemInstruction] = useState<string>(initialPreset.systemInstruction || '');
+  const [schemaConstraint, setSchemaConstraint] = useState<string>(initialPreset.schemaConstraint || '');
+  const [contextPayload, setContextPayload] = useState<string>(initialPreset.contextPayload || '');
+  const [executionMode, setExecutionMode] = useState<'sync' | 'async-batch'>(initialPreset.executionMode || 'sync');
   const [simulateRateLimit, setSimulateRateLimit] = useState<boolean>(false);
   const [simulateSchemaError, setSimulateSchemaError] = useState<boolean>(false);
   const [targetOverride, setTargetOverride] = useState<ModelTier | ''>('');
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [decision, setDecision] = useState<RoutingDecision | null>(null);
-  const [result, setResult] = useState<ExecutionResult | null>(null);
+  // Seeded with a synthetic demo run so the inspector is populated on first
+  // load — never an empty "awaiting prompt" panel.
+  const [initialRun] = useState(() =>
+    runDemoRouting({
+      prompt: initialPreset.prompt,
+      systemInstruction: initialPreset.systemInstruction,
+      schemaConstraint: initialPreset.schemaConstraint,
+      contextPayload: initialPreset.contextPayload,
+      executionMode: initialPreset.executionMode,
+    })
+  );
+  const [decision, setDecision] = useState<RoutingDecision>(initialRun.decision);
+  const [result, setResult] = useState<ExecutionResult>(initialRun.result);
+  const [takeaway, setTakeaway] = useState<string>(initialRun.takeaway);
   const [copied, setCopied] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Load initial preset
-  useEffect(() => {
-    loadPreset('preset-extraction');
-  }, []);
 
   const loadPreset = (presetId: string) => {
     const found = ENTERPRISE_PRESETS.find(p => p.id === presetId);
@@ -67,6 +76,18 @@ export const RouterPlayground: React.FC<RouterPlaygroundProps> = ({
     setSimulateSchemaError(false);
     setTargetOverride('');
     setErrorMessage(null);
+    // Run the synthetic demo for the new preset right away so the routing
+    // decision, KPIs and takeaway update in the same click.
+    const run = runDemoRouting({
+      prompt: found.prompt,
+      systemInstruction: found.systemInstruction,
+      schemaConstraint: found.schemaConstraint,
+      contextPayload: found.contextPayload,
+      executionMode: found.executionMode,
+    });
+    setDecision(run.decision);
+    setResult(run.result);
+    setTakeaway(run.takeaway);
   };
 
   // Interactive simulated token offset for instant slider exploration
@@ -108,6 +129,19 @@ export const RouterPlayground: React.FC<RouterPlaygroundProps> = ({
       simulateSchemaError,
     };
 
+    // Demo/sandbox is the default: route client-side with synthetic data,
+    // no live API call. Live inference only in interview mode, via the
+    // rate-limited server endpoint (no API key in the frontend).
+    if (!isInterviewMode) {
+      const run = runDemoRouting(payload, rawTokenEstimate);
+      setDecision(run.decision);
+      setResult(run.result);
+      setTakeaway(run.takeaway);
+      onQueryComplete(run.decision, run.result);
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const response = await fetch('/api/gateway/route', {
         method: 'POST',
@@ -123,9 +157,21 @@ export const RouterPlayground: React.FC<RouterPlaygroundProps> = ({
       const data = await response.json();
       setDecision(data.decision);
       setResult(data.result);
+      setTakeaway(
+        data.result.isSimulated
+          ? 'Server sandbox run (synthetic): modelled cost/latency, quality parity is a target — not measured.'
+          : 'Live Gemini run via the rate-limited gateway.'
+      );
       onQueryComplete(data.decision, data.result);
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : 'Routing gateway execution failed');
+      // Never leave the inspector empty: fall back to the synthetic demo.
+      const run = runDemoRouting(payload, rawTokenEstimate);
+      setDecision(run.decision);
+      setResult(run.result);
+      setTakeaway(run.takeaway);
+      setErrorMessage(
+        `${err instanceof Error ? err.message : 'Routing gateway execution failed'} — showing synthetic demo result instead.`
+      );
     } finally {
       setIsLoading(false);
     }
@@ -529,7 +575,6 @@ export const RouterPlayground: React.FC<RouterPlaygroundProps> = ({
 
         {/* Right Column: Live Cascade Inspector & Execution Telemetry */}
         <div className="lg:col-span-6 space-y-4">
-          {decision ? (
             <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-4">
               {/* Header */}
               <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
@@ -542,6 +587,21 @@ export const RouterPlayground: React.FC<RouterPlaygroundProps> = ({
                 <span className="text-[11px] font-mono text-emerald-400">
                   Gateway Overhead: {decision.gatewayOverheadMs} ms (&lt;25ms SLA)
                 </span>
+              </div>
+
+              {/* Updating takeaway + honest synthetic labelling */}
+              <div className="p-3 rounded-lg bg-cyan-950/30 border border-cyan-800/40 space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-700/50 text-amber-300 font-mono font-semibold">
+                    {result.isSimulated ? 'SYNTHETIC DEMO DATA' : 'LIVE RUN'}
+                  </span>
+                  <span className="text-[10px] text-slate-500 font-mono">
+                    {result.isSimulated
+                      ? 'Modelled cost · tier-target latency · no live API call'
+                      : 'Real inference via rate-limited gateway'}
+                  </span>
+                </div>
+                <p className="text-xs text-cyan-100 leading-relaxed">{takeaway}</p>
               </div>
 
               {/* Classifier Radar / Score breakdown */}
@@ -687,19 +747,6 @@ export const RouterPlayground: React.FC<RouterPlaygroundProps> = ({
                 </button>
               </div>
             </div>
-          ) : (
-            <div className="h-full min-h-[460px] flex flex-col items-center justify-center p-8 rounded-xl bg-slate-900/30 border border-slate-800/80 text-center text-slate-500 space-y-3">
-              <div className="p-3 rounded-full bg-slate-800/50 text-slate-400">
-                <Sparkles className="h-6 w-6" />
-              </div>
-              <div>
-                <h4 className="text-sm font-semibold text-slate-300">Gateway Awaiting Prompt</h4>
-                <p className="text-xs text-slate-500 max-w-sm mt-1">
-                  Select an enterprise workload archetype above or craft a custom query, then hit "Route &amp; Execute Query" to inspect the dynamic classification cascade.
-                </p>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

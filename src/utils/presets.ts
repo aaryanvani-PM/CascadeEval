@@ -91,7 +91,7 @@ Synthesize:
     title: 'Context Cliff Guard: 220k-Token Conversation Drift',
     domain: 'Token Cliff & Pricing Protection',
     expectedTier: 'tier-3',
-    prompt: `Analyze the complete multi-month cross-departmental dialogue history and summarize the key architectural consensus reached regarding zero-trust service meshes.`,
+    prompt: `Analyze the complete multi-month cross-departmental dialogue history and synthesize the key architectural consensus reached regarding zero-trust service meshes, including statutory compliance constraints, security trade-offs, a root-cause deep analysis of unaddressed stakeholder objections, and a multi-step migration plan.`,
     systemInstruction: 'Synthesize overarching consensus while identifying unaddressed stakeholder objections.',
     contextPayload: `[MASSIVE_CONVERSATION_HISTORY] (Simulating 218,500 historical tokens from 42 engineering meetings, PR review logs, and chat logs. Without CascadeEval context pruning, this payload triggers the 200,000-token pricing cliff doubling input costs from $2.00 to $4.00 per 1M tokens. the illustrated pruner would clamp history to 199,500 tokens — simulated in this prototype).`,
     simulatedCliff: true,

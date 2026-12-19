@@ -27,6 +27,7 @@ import {
   ReferenceLine,
 } from 'recharts';
 import { TelemetryLogEntry, ModelTier, MODEL_TIERS } from '../types/gateway';
+import { seedDemoTelemetry } from '../utils/demoRouting';
 
 interface TelemetryDashboardProps {
   onRefreshTrigger?: () => void;
@@ -40,7 +41,10 @@ interface TrendPoint {
 }
 
 export const TelemetryDashboard: React.FC<TelemetryDashboardProps> = () => {
-  const [logs, setLogs] = useState<TelemetryLogEntry[]>([]);
+  // Seeded with a synthetic demo stream so KPIs/table/charts are populated
+  // on first load; live server stats replace it only when non-empty.
+  const [demoSeed] = useState(seedDemoTelemetry);
+  const [logs, setLogs] = useState<TelemetryLogEntry[]>(demoSeed.logs);
   const [timeRange, setTimeRange] = useState<'24h' | '7d' | '30d'>('24h');
   const [stats, setStats] = useState<{
     totalQueries: number;
@@ -49,14 +53,7 @@ export const TelemetryDashboard: React.FC<TelemetryDashboardProps> = () => {
     totalSavingsUsd: number;
     averageLatencyMs: number;
     fallbacksCount: number;
-  }>({
-    totalQueries: 0,
-    tierDistribution: { tier1Pct: 70, tier2Pct: 20, tier3Pct: 10 },
-    cacheHitRatioPct: 42,
-    totalSavingsUsd: 0,
-    averageLatencyMs: 380,
-    fallbacksCount: 0,
-  });
+  }>(demoSeed.stats);
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [tierFilter, setTierFilter] = useState<string>('all');
@@ -103,6 +100,7 @@ export const TelemetryDashboard: React.FC<TelemetryDashboardProps> = () => {
       const response = await fetch('/api/gateway/stats');
       if (response.ok) {
         const data = await response.json();
+        if (!data.totalQueries) return; // keep synthetic demo seed
         setStats({
           totalQueries: data.totalQueries,
           tierDistribution: data.tierDistribution,
@@ -133,6 +131,9 @@ export const TelemetryDashboard: React.FC<TelemetryDashboardProps> = () => {
       }
     } catch (err) {
       console.error('Batch simulation error:', err);
+      const seed = seedDemoTelemetry();
+      setLogs((prev) => [...seed.logs, ...prev].slice(0, 40));
+      setStats(seed.stats);
     } finally {
       setIsSimulatingBatch(false);
     }
@@ -155,7 +156,7 @@ export const TelemetryDashboard: React.FC<TelemetryDashboardProps> = () => {
             <span>Real-Time Gateway Telemetry &amp; SLA Monitor (PRD §8)</span>
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Gateway latency overhead strictly monitored under &lt;25ms P95 budget with circuit breaker failover telemetry.
+            Gateway latency overhead strictly monitored under &lt;25ms P95 budget with circuit breaker failover telemetry. Stream below is synthetic demo data until live gateway traffic exists.
           </p>
         </div>
 

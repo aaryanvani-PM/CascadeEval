@@ -11,6 +11,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { AutoraterEvaluation, ModelTier, MODEL_TIERS } from '../types/gateway';
+import { seedDemoEvaluation } from '../utils/demoRouting';
 
 interface PairwiseAutoraterProps {
   initialPrompt?: string;
@@ -34,9 +35,19 @@ export const PairwiseAutorater: React.FC<PairwiseAutoraterProps> = ({
   const tierB: ModelTier = 'tier-3';
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [evaluation, setEvaluation] = useState<AutoraterEvaluation | null>(null);
+  // Seeded with the synthetic sandbox evaluation so results are populated
+  // on first load, never an empty placeholder panel.
+  const [evaluation, setEvaluation] = useState<AutoraterEvaluation>(() =>
+    seedDemoEvaluation(initialPrompt, initialCandidateA, candidateB, initialTierA)
+  );
 
   const handleRunEvaluation = async () => {
+    // Demo/sandbox default: recompute the synthetic preset client-side.
+    // Live judge only in interview mode via the rate-limited server.
+    if (!isInterviewMode) {
+      setEvaluation(seedDemoEvaluation(prompt, candidateA, candidateB, tierA));
+      return;
+    }
     setIsLoading(true);
     try {
       const response = await fetch('/api/gateway/autorate', {
@@ -60,6 +71,7 @@ export const PairwiseAutorater: React.FC<PairwiseAutoraterProps> = ({
       setEvaluation(data.evaluation);
     } catch (err: unknown) {
       console.error('Autorater failed:', err);
+      setEvaluation(seedDemoEvaluation(prompt, candidateA, candidateB, tierA));
     } finally {
       setIsLoading(false);
     }
@@ -163,13 +175,15 @@ export const PairwiseAutorater: React.FC<PairwiseAutoraterProps> = ({
       </div>
 
       {/* Evaluation Results & Telemetry */}
-      {evaluation ? (
-        <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-5">
+      <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-emerald-400" />
               <span className="text-xs font-bold text-slate-200">
                 Pairwise Consensus &amp; Bias Mitigation Telemetry
+              </span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-700/50 text-amber-300 font-mono font-semibold">
+                {evaluation.judgeModel}
               </span>
             </div>
             <div className="flex items-center gap-3 text-xs font-mono">
@@ -300,20 +314,7 @@ export const PairwiseAutorater: React.FC<PairwiseAutoraterProps> = ({
               </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="p-8 rounded-xl bg-slate-900/30 border border-slate-800/80 text-center text-slate-500 space-y-3">
-          <div className="mx-auto w-10 h-10 rounded-full bg-slate-800/60 flex items-center justify-center text-purple-400">
-            <Scale className="h-5 w-5" />
-          </div>
-          <div className="max-w-md mx-auto">
-            <h4 className="text-sm font-semibold text-slate-300">Continuous Autorater Ready</h4>
-            <p className="text-xs text-slate-500 mt-1">
-              Click &quot;Run Pairwise Consensus Eval&quot; above to execute an uncompromised LLM-as-a-judge comparison with automated positional bias mitigation and verbosity compensation.
-            </p>
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   );
 };
